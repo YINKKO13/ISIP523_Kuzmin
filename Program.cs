@@ -1,148 +1,326 @@
 ﻿using System;
-using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
+using System.Linq;
 
-string o = Console.ReadLine();
-int op = Convert.ToInt32(o); //Количество операций
-
-string[] strings = new string[op];
-int[] numbers = new int[op];
-
-for (int i = 0; i < op; i++)//Заполнение массива и прием вводных данных
+namespace StoreInventoryApp;
+public enum Category
 {
-    string text = Console.ReadLine();
-    string[] wan = text.Split(new char[] { ';' });
-    strings[i] = wan[0];
-    numbers[i] = Convert.ToInt32(wan[1]);
+    Electronics,
+    Groceries,
+    Clothing
 }
-
-// Главное меню
-int choice;
-do
+class Store
 {
-    Console.WriteLine("\n=== МЕНЮ ===");
-    Console.WriteLine("1. Вывод данных");
-    Console.WriteLine("2. Статистика (среднее, максимальное, минимальное, сумма)");
-    Console.WriteLine("3. Сортировка по цене (пузырьковая сортировка)");
-    Console.WriteLine("4. Конвертация валюты (пользователь вводит курс или выбирает из списка)");
-    Console.WriteLine("5. Поиск по названию");
-    Console.WriteLine("0. Выход");
-    Console.Write("Выберите пункт меню: ");
+    public string Code { get; set; }
+    public string Name { get; set; }
+    public decimal Price { get; set; }
+    public int Quantity { get; set; }
+    public bool IsInStock => Quantity > 0;
+    public Category Category { get; set; }
 
-    if (!int.TryParse(Console.ReadLine(), out choice))
+    public Store(string code, string name, decimal price, int quantity, Category category)
     {
-        Console.WriteLine("Ошибка! Введите число от 0 до 5.");
-        continue;
+        Code = code;
+        Name = name ?? throw new ArgumentNullException(nameof(name));
+        if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Название не может быть пустым.");
+        if (price < 0) throw new ArgumentException("Цена не может быть отрицательной.");
+        if (quantity < 0) throw new ArgumentException("Количество не может быть отрицательным.");
+
+        Name = name.Trim();
+        Price = price;
+        Quantity = quantity;
+        Category = category;
     }
 
-    switch (choice)
+    public override string ToString()
     {
-        case 1:
-            Print(numbers, strings);
-            break;
-        case 2:
-            Statist(numbers);
-            break;
-        case 3:
-            SortArrays(numbers, strings);
-            break;
-        case 4:
-            Converting(numbers);
-            break;
-        case 5:
-            Research(strings, numbers);
-            break;
-        case 0:
-            Console.WriteLine("До свидания!");
-            break;
-        default:
-            Console.WriteLine("Неверный выбор! Введите число от 0 до 5.");
-            break;
-    }
-} while (choice != 0);
-
-//1. Вывод данных
-static void Print(int[] numbers, string[] strings)
-{
-    foreach (string str in strings)
-    {
-        Console.WriteLine(str);
-    }
-    foreach (int number in numbers)
-    {
-        Console.WriteLine(number);
+        return $"Код: {Code}\n" +
+               $"Название: {Name}\n" +
+               $"Цена: {Price:C}\n" +
+               $"Количество: {Quantity}\n" +
+               $"В наличии: {(IsInStock ? "Да" : "Нет")}\n" +
+               $"Категория: {Category}\n" +
+               new string('-', 40);
     }
 }
-
-//2. Статистика (среднее, максимальное, минимальное, сумма)
-static void Statist(int[] numbers)
+class Program
 {
+    private static List<Store> products = new List<Store>();
+    private static int NextCodeNumber = 1;
+    private static int quantity;
 
-    int avg = 0;
-    for (int i = 0; i < numbers.Length; i++)
+    static void Main(string[] args)
     {
-        avg += numbers[i];
-    }
-    int max = numbers.Max();
-    int min = numbers.Min();
-    Console.WriteLine($"Среднее: {avg / numbers.Length}");
-    Console.WriteLine($"Максимальное: {max}");
-    Console.WriteLine($"Минимальное: {min}");
-    Console.WriteLine($"Сумма: {avg}");
-}
+        InitializeTestData();
 
-//3. Сортировка по цене (пузырьковая сортировка)
-static void SortArrays(int[] numbers, string[] strings)
-{
-    var pairs = new List<Tuple<int, string>>();
-    for (int i = 0; i < numbers.Length; i++)
+        while (true)
+        {
+            ShowMenu();
+            string choice = Console.ReadLine();
+
+            try
+            {
+                switch (choice)
+                {
+                    case "1":
+                        Add();
+                        break;
+                    case "2":
+                        Delete();
+                        break;
+                    case "3":
+                        Order();
+                        break;
+                    case "4":
+                        Sell();
+                        break;
+                    case "5":
+                        Research();
+                        break;
+                    case "6":
+                        Display();
+                        break;
+                    case "0":
+                        Console.WriteLine("Выход из программы. До свидания!");
+                        return;
+                    default:
+                        Console.WriteLine("Неверный выбор. Пожалуйста, выберите пункт от 0 до 6.");
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка: {ex.Message}");
+            }
+
+            Console.WriteLine("Нажмите любую клавишу для продолжения...");
+            Console.ReadKey();
+            Console.Clear();
+        }
+    }
+    static void InitializeTestData()
     {
-        pairs.Add(Tuple.Create(numbers[i], strings[i]));
+        products.Add(new Store(GenerateCode(), "Смартфон", 29999.99m, 10, Category.Electronics));
+        products.Add(new Store(GenerateCode(), "Хлеб", 45.50m, 50, Category.Groceries));
+        products.Add(new Store(GenerateCode(), "Джинсы", 3500.00m, 15, Category.Clothing));
+        products.Add(new Store(GenerateCode(), "Ноутбук", 89999.99m, 5, Category.Electronics));
+        products.Add(new Store(GenerateCode(), "Молоко", 75.00m, 30, Category.Groceries));
+
+        // Обновляем счётчик кодов
+        NextCodeNumber = products.Count + 1;
     }
 
-    pairs.Sort((a, b) => a.Item1.CompareTo(b.Item1));
+    static string GenerateCode()
+    {
+        return "1" + NextCodeNumber++.ToString("D4");
+    }
 
-    Console.WriteLine("Данные отсортированы по возрастанию цены.");
+    static void ShowMenu()
+    {
+        Console.WriteLine("=== УЧЁТ ТОВАРОВ В МАГАЗИНЕ ===");
+        Console.WriteLine("1. Добавить товар");
+        Console.WriteLine("2. Удалить товар");
+        Console.WriteLine("3. Заказать поставку товара");
+        Console.WriteLine("4. Продать товар");
+        Console.WriteLine("5. Поиск товаров");
+        Console.WriteLine("6. Показать все товары");
+        Console.WriteLine("0. Выход");
+        Console.Write("Выберите действие: ");
+    }
 
-    for (int i = 0; i < pairs.Count; i++)
+    static void Add()
     {
-        numbers[i] = pairs[i].Item1;
-        strings[i] = pairs[i].Item2;
-    }
-    foreach (string str in strings)
-    {
-        Console.WriteLine(str);
-    }
-    foreach (int number in numbers)
-    {
-        Console.WriteLine(number);
-    }
-}
+        Console.WriteLine("\n--- ДОБАВЛЕНИЕ ТОВАРА ---");
 
-//4. Конвертация валюты (пользователь вводит курс или выбирает из списка)
-static void Converting(int[] numbers)
-{
-    Console.WriteLine("Выберите сумму из списка:");
-    for (int i = 0; i < numbers.Length; i++)
-    {
-        Console.WriteLine(numbers[i]);
+        Console.WriteLine("Введите навзание товара: ");
+        string name = Console.ReadLine()?.Trim();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            Console.WriteLine("Название не может быть пустым.");
+            return;
+        }
+        Console.WriteLine("Введите цену товара: ");
+        if (!decimal.TryParse(Console.ReadLine(), out decimal price) || price < 0)
+        {
+            Console.WriteLine("Количество должно быть неотрицательным целым числом.");
+            return;
+        }
+        Console.WriteLine("Выберите категорию:");
+        var categories = Enum.GetValues<Category>();
+        for (int i = 0; i < categories.Length; i++)
+        {
+            Console.WriteLine($"{i + 1}. {categories[i]}");
+        }
+
+        Console.Write("Введите номер категории: ");
+        if (!int.TryParse(Console.ReadLine(), out int catChoice) || catChoice < 1 || catChoice > categories.Length)
+        {
+            Console.WriteLine("Неверный выбор категории.");
+            return;
+        }
+
+        Category selectedCategory = categories[catChoice - 1];
+
+        string code = GenerateCode();
+        var product = new Store(code, name, price, quantity, selectedCategory);
+        products.Add(product);
+
+        Console.WriteLine("Товар успешно добавлен:");
+        Console.WriteLine(product);
     }
-    string b1 = Console.ReadLine();
-    float b = Convert.ToInt32(b1);
-    Console.WriteLine("Введите курс валюты:");
-    string c1 = Console.ReadLine();
-    float c = Convert.ToInt32(c1);
-    Console.WriteLine($"Конвертированная стоимость: {b * c} ");
-}
-//5. Поиск по названию
-static void Research(string[] strings, int[] numbers)
-{
-    Console.WriteLine("Введите название позиции:");
-    string f = Console.ReadLine();
-    int ind = Array.IndexOf(strings, f);
-    Console.WriteLine($"Найдено: { f } , { numbers[ind] }");
-}
-//0. Выход
-static void Exit()
-{
-    Environment.Exit(0);
+
+    static void Delete()
+    {
+        Console.WriteLine("\n--- УДАЛЕНИЕ ТОВАРА ---");
+        Console.WriteLine("Введите код товара для удаления: ");
+        string code = Console.ReadLine()?.Trim();
+
+        var product = products.FirstOrDefault(p => p.Code == code);
+        if (product != null)
+        {
+            Console.WriteLine("Товар не найден.");
+            return;
+        }
+        products.Remove(product);
+        Console.WriteLine($"Товар {product.Name} удалён.");
+    }
+    static void Order()
+    {
+        Console.WriteLine("\n--- ЗАКАЗ ПОСТАВКИ ТОВАРА ---");
+        Console.Write("Введите код поставки товара: ");
+        string code = Console.ReadLine()?.Trim();
+
+        var product = products.FirstOrDefault(p =>p.Code == code);
+        if (product != null)
+        {
+            Console.WriteLine("Товар с таким кодом не найден.");
+            return;
+        }
+        Console.Write("Введите количество для поставки: ");
+            if (!int.TryParse(Console.ReadLine(), out int supplyQuantity) || supplyQuantity <= 0)
+            {
+                Console.WriteLine("Количество должно быть положительным числом.");
+                return;
+            }
+
+            product.Quantity += supplyQuantity;
+            Console.WriteLine($"Поставка успешно добавлена. Новое количество: {product.Quantity}");
+    }
+    static void Sell()
+    {
+        Console.WriteLine("\n--- ПРОДАЖА ТОВАРА ---");
+        Console.Write("Введите код товара: ");
+        string code = Console.ReadLine()?.Trim();
+
+        var product = products.FirstOrDefault(p => p.Code == code);
+        if (product == null)
+        {
+            Console.WriteLine("Товар с таким кодом не найден.");
+            return;
+        }
+
+        if (!product.IsInStock)
+        {
+            Console.WriteLine("Товар отсутствует на складе.");
+            return;
+        }
+
+        Console.Write("Введите количество для продажи: ");
+        if (!int.TryParse(Console.ReadLine(), out int sellQuantity) || sellQuantity <= 0)
+        {
+            Console.WriteLine("Количество должно быть положительным числом.");
+            return;
+        }
+
+        if (sellQuantity > product.Quantity)
+        {
+            Console.WriteLine($"Недостаточно товара на складе. Доступно: {product.Quantity}");
+            return;
+        }
+
+        product.Quantity -= sellQuantity;
+        Console.WriteLine($"Продажа успешно завершена. Остаток: {product.Quantity}");
+    }
+
+    static void Research()
+    {
+        Console.WriteLine("\n--- ПОИСК ТОВАРОВ ---");
+        Console.WriteLine("1. По коду");
+        Console.WriteLine("2. По названию");
+        Console.WriteLine("3. По категории");
+        Console.Write("Выберите способ поиска: ");
+
+        string choice = Console.ReadLine();
+        List<Store> results = new List<Store>();
+
+        switch (choice)
+        {
+            case "1":
+                Console.Write("Введите код товара: ");
+                string code = Console.ReadLine()?.Trim();
+                results = products.Where(p => p.Code == code).ToList();
+                break;
+
+            case "2":
+                Console.Write("Введите название товара (или часть названия): ");
+                string namePart = Console.ReadLine()?.Trim();
+                if (!string.IsNullOrEmpty(namePart))
+                {
+                    results = products.Where(p => p.Name.Contains(namePart, StringComparison.OrdinalIgnoreCase)).ToList();
+                }
+                break;
+
+            case "3":
+                Console.WriteLine("Выберите категорию:");
+                var categories = Enum.GetValues<Category>();
+                for (int i = 0; i < categories.Length; i++)
+                {
+                    Console.WriteLine($"{i + 1}. {categories[i]}");
+                }
+                Console.Write("Введите номер категории: ");
+                if (int.TryParse(Console.ReadLine(), out int catChoice) && catChoice >= 1 && catChoice <= categories.Length)
+                {
+                    Category selectedCategory = categories[catChoice - 1];
+                    results = products.Where(p => p.Category == selectedCategory).ToList();
+                }
+                else
+                {
+                    Console.WriteLine("Неверный выбор категории.");
+                    return;
+                }
+                break;
+
+            default:
+                Console.WriteLine("Неверный выбор способа поиска.");
+                return;
+        }
+
+        if (results.Count == 0)
+        {
+            Console.WriteLine("Товары не найдены.");
+        }
+        else
+        {
+            Console.WriteLine($"\nНайдено товаров: {results.Count}");
+            foreach (var product in results)
+            {
+                Console.WriteLine(product);
+            }
+        }
+    }
+
+    static void Display()
+    {
+        Console.WriteLine("\n--- ВСЕ ТОВАРЫ ---");
+        if (products.Count == 0)
+        {
+            Console.WriteLine("Список товаров пуст.");
+            return;
+        }
+
+        foreach (var product in products)
+        {
+            Console.WriteLine(product);
+        }
+    }
 }
