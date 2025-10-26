@@ -82,3 +82,128 @@ class Program
 
         Console.WriteLine("\nДо свидания!");
     }
+    /// <summary>
+    /// Обрабатывает текст и возвращает статистику
+    /// </summary>
+    static TextStatistics ProcessText(string text)
+    {
+        // === Сборка слов из текста ===
+        // Алгоритм: проходим по каждому символу, собираем последовательности букв
+        // Знаки препинания и пробелы используются как разделители
+        List<string> words = new List<string>();
+        StringBuilder currentWord = new StringBuilder();
+
+        foreach (char c in text)
+        {
+            if (char.IsLetter(c))
+            {
+                // Если символ - буква, добавляем к текущему слову
+                currentWord.Append(c);
+            }
+            else
+            {
+                // Если встретился не-буквенный символ и текущее слово не пустое
+                if (currentWord.Length > 0)
+                {
+                    words.Add(currentWord.ToString());
+                    currentWord.Clear();
+                }
+            }
+        }
+        // Добавляем последнее слово, если текст закончился буквой
+        if (currentWord.Length > 0)
+        {
+            words.Add(currentWord.ToString());
+        }
+
+        // === Поиск самого короткого и самого длинного слов ===
+        string shortestWord = null;
+        string longestWord = null;
+        int wordCount = words.Count;
+
+        if (wordCount > 0)
+        {
+            shortestWord = words[0];
+            longestWord = words[0];
+
+            foreach (string word in words)
+            {
+                // Поиск самого короткого слова
+                if (word.Length < shortestWord.Length)
+                {
+                    shortestWord = word;
+                }
+                // Поиск самого длинного слова
+                if (word.Length > longestWord.Length)
+                {
+                    longestWord = word;
+                }
+            }
+        }
+
+        // === Подсчёт предложений ===
+        // Предложения определяются по знакам окончания: . ! ?
+        int sentenceCount = 0;
+        foreach (char c in text)
+        {
+            if (c == '.' || c == '!' || c == '?')
+            {
+                sentenceCount++;
+            }
+        }
+
+        // === Подсчёт гласных и согласных ===
+        // Русские гласные буквы (регистронезависимо)
+        string vowels = "аеёиоуыэюя";
+        int vowelCount = 0;
+        int consonantCount = 0;
+
+        foreach (char c in text)
+        {
+            if (char.IsLetter(c))
+            {
+                char lowerC = char.ToLower(c);
+                if (vowels.Contains(lowerC))
+                {
+                    vowelCount++;
+                }
+                else
+                {
+                    consonantCount++;
+                }
+            }
+        }
+
+        // === Статистика по буквам ===
+        // Создаём словарь для подсчёта частоты каждой буквы
+        Dictionary<char, int> letterFrequency = new Dictionary<char, int>();
+        foreach (char c in text)
+        {
+            if (char.IsLetter(c))
+            {
+                char key = char.ToLower(c);
+                // Если буква уже есть в словаре - увеличиваем счётчик
+                if (letterFrequency.ContainsKey(key))
+                {
+                    letterFrequency[key]++;
+                }
+                // Иначе добавляем новую запись
+                else
+                {
+                    letterFrequency[key] = 1;
+                }
+            }
+        }
+
+        // Возвращаем заполненный объект статистики
+        return new TextStatistics
+        {
+            WordCount = wordCount,
+            ShortestWord = shortestWord,
+            SentenceCount = sentenceCount,
+            VowelCount = vowelCount,
+            ConsonantCount = consonantCount,
+            LongestWord = longestWord,
+            LetterFrequency = letterFrequency
+        };
+    }
