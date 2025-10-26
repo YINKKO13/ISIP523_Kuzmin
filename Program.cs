@@ -116,4 +116,32 @@ static void SortArrays(int[] numbers, string[] strings)
         Console.WriteLine(number);
     }
 }
+//4. Конвертация валюты (пользователь вводит курс или выбирает из списка)
+static void Converting(int[] numbers)
+{
+    Console.WriteLine("Выберите сумму из списка:");
+    for (int i = 0; i < numbers.Length; i++)
+    {
+        Console.WriteLine(numbers[i]);
+    }
+    string b1 = Console.ReadLine();
+    float b = Convert.ToInt32(b1);
+    Console.WriteLine("Введите курс валюты:");
+    string c1 = Console.ReadLine();
+    float c = Convert.ToInt32(c1);
+    Console.WriteLine($"Конвертированная стоимость: {b * c} ");
+}
+//5. Поиск по названию
+static void Research(string[] strings, int[] numbers)
+{
+    Console.WriteLine("Введите название позиции:");
+    string f = Console.ReadLine();
+    int ind = Array.IndexOf(strings, f);
+    Console.WriteLine($"Найдено: {f} , {numbers[ind]}");
+}
+//0. Выход
+static void Exit()
+{
+    Environment.Exit(0);
+}
 
