@@ -72,3 +72,48 @@ static void Print(int[] numbers, string[] strings)
         Console.WriteLine(number);
     }
 }
+//2. Статистика (среднее, максимальное, минимальное, сумма)
+static void Statist(int[] numbers)
+{
+
+    int avg = 0;
+    for (int i = 0; i < numbers.Length; i++)
+    {
+        avg += numbers[i];
+    }
+    int max = numbers.Max();
+    int min = numbers.Min();
+    Console.WriteLine($"Среднее: {avg / numbers.Length}");
+    Console.WriteLine($"Максимальное: {max}");
+    Console.WriteLine($"Минимальное: {min}");
+    Console.WriteLine($"Сумма: {avg}");
+}
+
+//3. Сортировка по цене (пузырьковая сортировка)
+static void SortArrays(int[] numbers, string[] strings)
+{
+    var pairs = new List<Tuple<int, string>>();
+    for (int i = 0; i < numbers.Length; i++)
+    {
+        pairs.Add(Tuple.Create(numbers[i], strings[i]));
+    }
+
+    pairs.Sort((a, b) => a.Item1.CompareTo(b.Item1));
+
+    Console.WriteLine("Данные отсортированы по возрастанию цены.");
+
+    for (int i = 0; i < pairs.Count; i++)
+    {
+        numbers[i] = pairs[i].Item1;
+        strings[i] = pairs[i].Item2;
+    }
+    foreach (string str in strings)
+    {
+        Console.WriteLine(str);
+    }
+    foreach (int number in numbers)
+    {
+        Console.WriteLine(number);
+    }
+}
+
