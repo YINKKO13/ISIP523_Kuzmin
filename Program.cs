@@ -106,3 +106,7 @@ public Store(string code, string name, decimal price, int quantity, Category cat
             // Обновляем счётчик кодов
             NextCodeNumber = products.Count + 1;
         }
+        static string GenerateCode()
+        {
+            return "1" + NextCodeNumber++.ToString("D4");
+        }
