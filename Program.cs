@@ -30,3 +30,13 @@ public Store(string code, string name, decimal price, int quantity, Category cat
         Quantity = quantity;
         Category = category;
     }
+    public override string ToString()
+    {
+        return $"Код: {Code}\n" +
+               $"Название: {Name}\n" +
+               $"Цена: {Price:C}\n" +
+               $"Количество: {Quantity}\n" +
+               $"В наличии: {(IsInStock ? "Да" : "Нет")}\n" +
+               $"Категория: {Category}\n" +
+               new string('-', 40);
+    }
