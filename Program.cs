@@ -231,4 +231,22 @@ class Program
                 Console.WriteLine($"  '{kvp.Key}': {kvp.Value}");
             }
         }
+    }/// <summary>
+     /// Показывает историю обработки всех текстов
+     /// </summary>
+    static void ShowHistory(List<TextStatistics> history)
+    {
+        if (history.Count == 0)
+        {
+            Console.WriteLine("История обработки пуста.");
+            return;
+        }
+
+        Console.WriteLine("\n=== История обработки текстов ===");
+        for (int i = 0; i < history.Count; i++)
+        {
+            Console.WriteLine($"\nТекст #{i + 1} (запись в истории):");
+            PrintStatistics(history[i]);
+        }
     }
+}
