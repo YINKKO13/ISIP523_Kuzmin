@@ -207,3 +207,28 @@ class Program
             LetterFrequency = letterFrequency
         };
     }
+    /// <summary>
+    /// Выводит статистику одного текста
+    /// </summary>
+    static void PrintStatistics(TextStatistics stats)
+    {
+        Console.WriteLine($"Количество слов: {stats.WordCount}");
+        Console.WriteLine($"Самое короткое слово: {(stats.ShortestWord ?? "отсутствует")}");
+        Console.WriteLine($"Количество предложений: {stats.SentenceCount}");
+        Console.WriteLine($"Гласных букв: {stats.VowelCount}");
+        Console.WriteLine($"Согласных букв: {stats.ConsonantCount}");
+        Console.WriteLine($"Самое длинное слово: {(stats.LongestWord ?? "отсутствует")}");
+
+        Console.WriteLine("Статистика по буквам:");
+        if (stats.LetterFrequency.Count == 0)
+        {
+            Console.WriteLine("  (буквы не найдены)");
+        }
+        else
+        {
+            foreach (var kvp in stats.LetterFrequency)
+            {
+                Console.WriteLine($"  '{kvp.Key}': {kvp.Value}");
+            }
+        }
+    }
