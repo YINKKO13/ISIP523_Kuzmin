@@ -286,3 +286,36 @@ class Program
                 }
             }
         }
+        static void Sort()
+        {
+            Console.WriteLine("\n--- СОРТИРОВКА КНИГ ---");
+            Console.WriteLine("1. По названию (А-Я)");
+            Console.WriteLine("2. По году издания (старые → новые)");
+            Console.WriteLine("3. По году издания (новые → старые)");
+            Console.Write("Выберите способ сортировки: ");
+
+            string choice = Console.ReadLine();
+            IEnumerable<Book> sortedBooks = null;
+
+            switch (choice)
+            {
+                case "1":
+                    sortedBooks = products.OrderBy(b => b.Title);
+                    break;
+                case "2":
+                    sortedBooks = products.OrderBy(b => b.Date);
+                    break;
+                case "3":
+                    sortedBooks = products.OrderByDescending(b => b.Date);
+                    break;
+                default:
+                    Console.WriteLine("Неверный выбор.");
+                    return;
+            }
+
+            Console.WriteLine("\nОтсортированный список:");
+            foreach (var book in sortedBooks)
+            {
+                Console.WriteLine(book);
+            }
+        }
