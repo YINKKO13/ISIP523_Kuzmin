@@ -135,3 +135,67 @@ class Program
             Console.WriteLine("0. Выход");
             Console.Write("Выберите действие: ");
         }
+        static void Add()
+        {
+            Console.WriteLine("\n--- ДОБАВЛЕНИЕ КНИГИ ---");
+
+            Console.Write("Введите название книги: ");
+            string title = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                Console.WriteLine("Название не может быть пустым.");
+                return;
+            }
+
+            Console.Write("Введите автора книги: ");
+            string author = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(author))
+            {
+                Console.WriteLine("Имя автора не может быть пустым.");
+                return;
+            }
+
+            Console.WriteLine("Выберите жанр:");
+            var genres = Enum.GetValues<Genre>();
+            for (int i = 0; i < genres.Length; i++)
+            {
+                Console.WriteLine($"{i + 1}. {genres[i]}");
+            }
+
+            Console.Write("Введите номер жанра: ");
+            if (!int.TryParse(Console.ReadLine(), out int catChoice) || catChoice < 1 || catChoice > genres.Length)
+            {
+                Console.WriteLine("Неверный выбор жанра.");
+                return;
+            }
+
+            Console.Write("Введите год издания: ");
+            if (!int.TryParse(Console.ReadLine(), out int year) || year < 0 || year > DateTime.Now.Year + 1)
+            {
+                Console.WriteLine("Год издания должен быть корректным (например, от 1 до 2025).");
+                return;
+            }
+
+            Console.Write("Введите цену книги (в рублях): ");
+            if (!int.TryParse(Console.ReadLine(), out int price) || price < 0)
+            {
+                Console.WriteLine("Цена должна быть неотрицательным целым числом.");
+                return;
+            }
+
+            Genre selectedGenre = genres[catChoice - 1];
+            string code = GenerateCode();
+
+            try
+            {
+                // ✅ Правильный вызов конструктора с 6 аргументами
+                var book = new Book(code, title, author, selectedGenre, year, price);
+                products.Add(book);
+                Console.WriteLine("\nКнига успешно добавлена:");
+                Console.WriteLine(book);
+            }
+            catch (ArgumentException ex)
+            {
+                Console.WriteLine($"Ошибка при создании книги: {ex.Message}");
+            }
+        }
